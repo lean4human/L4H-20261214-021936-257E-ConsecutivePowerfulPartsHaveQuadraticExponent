@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "m=1 或所有 vₚ(m)<r 时筛选结果为空。正整数 m=1 的分解与乘积约定都给出 1。",
+      "clause": "prime-factorization",
+      "conclusion": "筛选后的有限集恰由 vₚ(m)≥r 的素因子组成，所以乘积覆盖了英文定义所指定的每个因子。",
+      "definitions": "Nat.factorization 在素数 p 处给出 vₚ(m)，它的 support 只包含估值非零的素因子。对正整数，素因数分解中的非零项正好构成该有限集。",
+      "dependencies": "此处依赖 Mathlib 的 Nat.factorization 和有限支持集语义。英语题面中的素数幂来自唯一分解。",
+      "hypotheses": "题面要求 m 正。正式不等式中的 m 来自 n+i+1，且 n≥N≥1。r≥2 由目标调用时取 r=2 保证。",
+      "nonvacuity": "以 m=72、r=2 为例，2 的估值为 3，3 的估值为 2，两者都满足筛选条件，分解支持集确实可以含多个素因子。",
+      "quantifiers": "这里的定义按每个正整数 m 和每个整数 r≥2 给出。对乘积中的各个素数分别读取它在 m 中的估值。",
+      "scope_and_credit": "该定义对应 Erdős 与 Graham 专著印刷第 68 页的 B_k 定义。题面改用 r 表示强幂阶数，让 k 专指段长。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "估值恰等于 r 时照常保留。m=12、r=2 时保留 2²，估值为 1 的素数 3 被筛去，结果是 4。",
+      "clause": "threshold-and-full-exponent-zh",
+      "conclusion": "实际乘入的指数是 vₚ(m)。例如 2 在 m 中恰出现 5 次时，B₂(m) 中乘入 32。",
+      "definitions": "Lean 用 r ≤ m.factorization p 决定保留，再用 p ^ m.factorization p 取该素因数的完整幂。中文阐明了门槛与实际乘入指数的分工。",
+      "dependencies": "自然数幂与 Finset.prod 保持精确整数乘积，数值完成后才在最终不等式里转入实数。",
+      "hypotheses": "定义中的 r≥2 正好包含 r=2，且 m 是正整数。Lean 辅助定义可以接受其他自然数参数，目标调用满足题面范围。",
+      "nonvacuity": "在 m=40 时，B₂(40)=8。2 的估值为 3，5 的估值为 1，这一例同时区分了筛选条件和完整指数。",
+      "quantifiers": "固定 m 和 r 后，每个素因数独立比较其估值与同一个 r。一个因数是否保留与其他素因数的估值无关。",
+      "scope_and_credit": "中文强幂部分与英文 r-full part 都复述原书 p 的 α 次幂恰好整除时保留整项 p 的 α 次幂的定义。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "k=1 时只含 B_r(n+1)。将 Bloom 的区间变量改为 x=n+1 后，半开区间 [x,x+k) 恰好枚举从 n+1 到 n+k 的 k 个整数。",
+      "clause": "consecutive-block",
+      "conclusion": "第一个因子为 B_r(n+1)，最后一个因子为 B_r(n+k)，乘积恰有 k 项，次序及端点与双语定义相同。",
+      "definitions": "block 在每个位置分别求 fullPart r (n+i+1)，再将这些值相乘。原书的 G(n,k) 正是 r 取 2 的这个特化。",
+      "dependencies": "Finset.range k 的成员恰为 i<k 的自然数。辅助定义在其上直接使用自然数乘积。",
+      "hypotheses": "n 与 k 都为正。目标中的 1≤k 和 1≤N、N≤n 施加这些条件，各被分解的 n+i+1 随之为正。",
+      "nonvacuity": "当 n=7、k=2、r=2 时，两个位置是 8 与 9，分别贡献 8 与 9，乘积为 72。",
+      "quantifiers": "每个固定 n、k 给出一个有限乘积。Lean 的 i 遍历从 0 到 k−1，经由 j=i+1 对应题面的 1≤j≤k。",
+      "scope_and_credit": "1980 年原书第 68 页给出逐项乘积。1976 年式（16）先取整段积再取 Q₂，两个数值的固定因子比较见来源完整性论证。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "若只评价辅助定义，block r n 0 为 1。n=5、k=1、r=2 是目标范围内的另一边界，B₂(6)=1。",
+      "clause": "empty-product",
+      "conclusion": "当某项没有任何估值达到 r 的素因子时，它在整体乘积中贡献乘法单位元 1，正是两种语言的空积含义。",
+      "definitions": "Finset.prod 在自然数乘法中以 1 为单位元，块积与强幂部分都使用这个相同的乘积约定。",
+      "dependencies": "此处使用 Mathlib 有限集积的一般定义，包括对空集合积的恒等元规则。",
+      "hypotheses": "目标要求 1≤k，因此块的外层乘积含至少一项。内层素因子筛选允许在正整数上得空集。",
+      "nonvacuity": "在 n=5、k=3 时，位置 6、7、8 依次给出 1、1、8。空的内层筛选自然保留第三项的贡献。",
+      "quantifiers": "空积约定适用于任意实例的空下标集。对段积而言 range k 仅在 k=0 时为空，对强幂部分也可能因没有合格素因数而为空。",
+      "scope_and_credit": "冻结稿把有限空积的通常约定明确写出。原书按满足指数条件的素数取积，所以无合格素数的正整数适用同一约定。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "k=1、2 都在量词之内，ε=0 不在范围内。对任何 δ>0，都包括 0<ε<δ 的测试情形。",
+      "clause": "positive-length-and-real-slack",
+      "conclusion": "每个选定的 k 和 ε 必须分别存在有效阈值。两者没有共同的全局上界，也无需给出统一阈值。",
+      "definitions": "k 是连续整数的项数，ε 是实指数中加在 2 上的任意正余量。实际指数使用 ℝ 上的加法和幂。",
+      "dependencies": "固定段长的语义由 Lean 的全称和蕴含给出。Mathlib 的 ℝ 提供原文余量所需的稠密实数域。",
+      "hypotheses": "1≤k 排除空段。0<ε 允许任意小的正实数，并使后续将 n^δ 用于吸收固定常数的推导成立。",
+      "nonvacuity": "k=3 和 ε=1/100 是必须覆盖的一组合法参数。段长一或二的直接证明只解决量词中的对应实例。",
+      "quantifiers": "最外层对每个正自然数 k 全称，其内对每个正实数 ε 全称，两者都在起点阈值 N 的存在量词之前。",
+      "scope_and_credit": "原书第 69 页写明 for every k and ε>0。1976 年的阈值记作 n₀(ε,r)，也允许依赖两个已选参数。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Lean 在 N=1 时检查包括 n=1 的整段。存在量词允许选更大的 N 来吸收任何固定的有限前缀。",
+      "clause": "eventual-positive-start",
+      "conclusion": "不等式必须在该尾段的每个起点同时成立。原文的严格起点界与 Lean 的非严格起点界可通过整数阈值平移互换。",
+      "definitions": "题面的充分大对应自然数上一个完整尾段。Lean 用 N≤n 表示包含左端点的尾段，正性由 1≤N 保证。",
+      "dependencies": "该对应只用自然数次序和后继。若先把阈值理解为实数，也可选更大的正整数以获得同一最终性质。",
+      "hypotheses": "1≤N 使阈值和被检验的 n 都为正。中文的超过阈值若严格写成 n>T，取 N=T+1 即给出同一个整数尾段。",
+      "nonvacuity": "对每个合法 N，n=N 和 n=N+1 都满足条件，且更大的起点无穷多，所以阈值不能让不等式真空成立。",
+      "quantifiers": "在给定 k、ε 后存在一个自然数 N。接下来的全称量词同时覆盖 N 及其后的每个自然数 n。",
+      "scope_and_credit": "Erdős 1976 年式（16）前明写 n>n₀(ε,r)。Bloom 第 367 题的渐近记号也以起点趋于无穷为范围。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "从带常数的非严格上界出发，可用余量 ε/2，选 n 足够大使 n^(ε/2)>C，得到冻结目标的严格小于。",
+      "clause": "strict-real-power-inequality",
+      "conclusion": "证明 wishpool_target_prop 给出上界。其否定等价于存在 k≥1 和 ε>0，使每个 N≥1 后都有 n≥N 令 G₂(n,k)≥n^(2+ε)，等号也是失败。",
+      "definitions": "block 2 选择平方满部分的逐项乘积，左边将自然数乘积强制转换到 ℝ，右边将 n 转到 ℝ 后取实指数 2+ε。",
+      "dependencies": "此处使用自然数到实数的标准强制转换和 Mathlib 实数幂。闭合目标的比较式没有根基下界或 abc 假设。",
+      "hypotheses": "r 在该比较中固定为 2。n≥N≥1 保证实幂的底为正，比较保留双语题面的严格小于。",
+      "nonvacuity": "以 k≤2 为例，B₂(m)≤m 给出 G₂(n,k)≤(n+2)²≤9n²。每个 ε>0 都能取 n^ε>9 的尾段验证严格上界。",
+      "quantifiers": "比较式在固定正段长、正实余量及选定阈值之后，对每个 n≥N 使用。否证时同一对 k、ε 必须产生任意大的失败起点。",
+      "scope_and_credit": "这个严格不等式是 1980 年原书第 69 页的独立猜想。相邻的常数倍二次上界及其佩尔否证属于另一子问。",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "08c1d564066bd8f0eda784c73cc957c1fabaa65fde70742221893d19834b6530",
+  "repository": "lean4human/L4H-20261214-021936-257E-ConsecutivePowerfulPartsHaveQuadraticExponent",
+  "reviewer_operation": "site-review-7Sje11fak-p-MSkfg1D24wHQZXAb87_VlsGm2u73W5o",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "固定的 UCSD 扫描第 64、65 页分别为原书印刷第 68、69 页。第 68 页定义 B_k 和从 i=1 到 k 的 G，第 69 页单列 G(n,k)<n^(2+ε) 并量化每个 k 和正 ε。印刷第 107 页的校样增补讨论其他条目。1976 年原论文 PDF 第 8 页、印刷第 32 页式（16）前明确写出起点门槛。管理详情保留 1980 年双作者的 original-conjecture 引文和 1976 年 Erdős 的 origin.sourceYear。Bloom 第 367 题的固定状态记录支持 open-as-of 2025-08-31。https://www.math.ucsd.edu/~ronspubs/80_11_number_theory.pdf#page=65 https://users.renyi.hu/~p_erdos/1976-39.pdf#page=8 https://www.erdosproblems.com/367\n\n1976 年问的是整段积的强幂部分 Q₂。设同一素数在各项中的估值为 a_i。若总估值小于 2，两种乘积都无此因子。否则 Q₂ 的指数为全部 a_i 之和，逐项积只加 a_i≥2 的指数，差值是 a_i=1 的项数。正差值意味着该素数整除至少两个位置及其非零差，因此素数小于 k，差值至多为 k。于是 G₂≤Q₂≤D_k G₂，可取 D_k 为所有小于 k 的素数之积的 k 次幂。对每个 ε 先用 ε/2 并以 n^(ε/2) 吸收 D_k，得到两问等价。\n\nBloom 的半开区间由 x=n+1 得到，右端幂的底改为 x 仅引入固定倍数，因为 n≤x≤2n。结合半余量吸收固定倍数，所得渐近弱上界等价。固定 Formal Conjectures 9bc65daced6ad17f08f3fada894af359ce75c38b 的 Erdos367.erdos_367.parts.i 以趋零的指数误差陈述同一问，源码正文为 sorry。对正乘积与 x≥2，可用对数增长指数超出 2 的非负部分构造趋零误差，反向用趋零误差最终小于任给 ε，恢复严格形式。https://github.com/google-deepmind/formal-conjectures/blob/9bc65daced6ad17f08f3fada894af359ce75c38b/FormalConjectures/ErdosProblems/367.lean#L46\n\n余量固定后阈值必须控制全部后续 n，证明冻结命题即可完整回答该上界问。证明其否定则需要某个固定的正段长和正余量，在任意阈值之后仍有失败值。相邻的常数倍二次上界、反复取固定比例和高阶强幂部分问题不由这个目标决定。\n\nHughes 固定提交 6666c2f1bf7be45a2b91e70a24b1f1a2ab8b672b 的 GeneralK.RadLB 与 GeneralK.B2_upper_bound 给出整段积的根基下界假设及条件结论。在 n+1 处代入，用逐项积≤整段积的强幂部分，再用 ε/2 吸收常数和起点平移，即得到对应条件上界。其 erdos_367_k3 另有显式 ABCConjecture，且只覆盖三项。第 4 条引文作为背景的角色合适。Hughes 的 erdos367 和 Alexeev 的 Erdos367.disproof_367 针对常数倍二次界，前者给出三项乘积除以 n² log n 的无界性，后者直接否证二次界。对任意正 ε，log n=o(n^ε)，这些下界无法提供冻结目标所需的固定正指数余量。所核证据没有覆盖本目标的无条件证明或否证。https://github.com/scottdhughes/erdos367/blob/6666c2f1bf7be45a2b91e70a24b1f1a2ab8b672b/Erdos367/GeneralKUpperBound.lean#L136 https://github.com/scottdhughes/erdos367/blob/6666c2f1bf7be45a2b91e70a24b1f1a2ab8b672b/Erdos367/PellLimsup.lean#L620 https://github.com/plby/lean-proofs/blob/8822f7ddef30fadbd92e1c6ab4ed897af356af5e/src/v4.24.0/ErdosProblems/Erdos367.lean#L462\n\n指定 KaTeX 0.19.1 按严格模式渲染同版冻结稿和管理记录共有的 26 处内联公式，英文题面 4、假设 8，中文题面 4、假设 10，均生成 HTML 和 MathML。目标摘要与冻结坐标相符。此次为来源及 Lean 命题文本的审核，正式目标准入和解答状态以对应题仓 CI 及同次运行产物为准。",
+  "source_digest": "d4fafeadc45a9060b1abfe75a837ef2e08841552eea5c3aab5512bb4715e5724",
+  "target_id": "proposition"
+}

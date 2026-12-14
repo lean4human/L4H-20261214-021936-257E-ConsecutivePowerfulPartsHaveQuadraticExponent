@@ -1,0 +1,112 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For a positive integer $m=\\prod_p p^{v_p(m)}$ and an integer $r\\ge 2$, its $r$-full part is $B_r(m)=\\prod_{p:\\,v_p(m)\\ge r}p^{v_p(m)}$.",
+      "id": "prime-factorization",
+      "lean_fragment": "m.factorization.support.filter (fun p => r ≤ m.factorization p)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "对整数 $r\\ge 2$，$m$ 的 $r$ 阶强幂部分为 $B_r(m)=\\prod_{p:\\,v_p(m)\\ge r}p^{v_p(m)}$，每个保留的素因数取它在 $m$ 中的完整指数。",
+      "id": "threshold-and-full-exponent-zh",
+      "lean_fragment": "let fullPart (r m : ℕ) : ℕ :=\n  (m.factorization.support.filter (fun p => r ≤ m.factorization p)).prod\n    (fun p => p ^ m.factorization p)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Write $G_r(n,k)=\\prod_{i=1}^{k}B_r(n+i)$ for positive integers $n,k$.",
+      "id": "consecutive-block",
+      "lean_fragment": "let block (r n k : ℕ) : ℕ :=\n  (Finset.range k).prod (fun i => fullPart r (n + i + 1))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "空积为 $1$。",
+      "id": "empty-product",
+      "lean_fragment": "(Finset.range k).prod (fun i => fullPart r (n + i + 1))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For each fixed positive integer $k$ and every real $\\varepsilon>0$",
+      "id": "positive-length-and-real-slack",
+      "lean_fragment": "∀ k : ℕ, 1 ≤ k → ∀ ε : ℝ, 0 < ε →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "是否存在阈值，使得每个超过阈值的正整数 $n$ 都满足",
+      "id": "eventual-positive-start",
+      "lean_fragment": "∃ N : ℕ, 1 ≤ N ∧ ∀ n : ℕ, N ≤ n →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$G_2(n,k)<n^{2+\\varepsilon}$",
+      "id": "strict-real-power-inequality",
+      "lean_fragment": "(block 2 n k : ℝ) < (n : ℝ) ^ (2 + ε)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-5dc486397202c5726369fc142067c86ae148b523",
+  "reading": {
+    "en": {
+      "contribution": "The Lean proposition specifies the prime-power filter and the block endpoints. Its quantifiers let the threshold depend on both the block length and the positive exponent slack.",
+      "credit": "Paul Erdős published the equivalent whole-product formulation in 1976. Paul Erdős and Ronald L. Graham stated the termwise version in their 1980 monograph. S. D. Hughes formalized a general conditional bound using a radical lower bound.",
+      "motivation": "The conjecture asks how large the product of the powerful parts of a block of consecutive integers can grow as the block moves out, with its length held fixed.",
+      "statement": "For each fixed positive integer $k$ and every real $\\varepsilon>0$, is $G_2(n,k)<n^{2+\\varepsilon}$ for every sufficiently large positive integer $n$?",
+      "title": "Erdős–Graham conjecture on the exponent of products of consecutive powerful parts"
+    },
+    "zh": {
+      "contribution": "Lean 命题明确了素数幂的筛选条件、连续整数段的端点，以及阈值如何依赖段长和正指数余量。",
+      "credit": "保罗·埃尔德什于 1976 年发表了等价的整段乘积表述。埃尔德什与罗纳德·格雷厄姆在 1980 年专著中给出逐项乘积表述。休斯形式化了依赖根基下界的任意固定段长结果。",
+      "motivation": "这个猜想研究把一段固定长度的连续整数移向无穷时，各项强幂部分的乘积能增长多快。",
+      "statement": "对每个固定的正整数 $k$ 和任意实数 $\\varepsilon>0$，是否存在阈值，使得每个超过阈值的正整数 $n$ 都满足 $G_2(n,k)<n^{2+\\varepsilon}$？",
+      "title": "埃尔德什与格雷厄姆关于连续整数强幂部分乘积的指数猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261214-021936-257E-ConsecutivePowerfulPartsHaveQuadraticExponent",
+  "review_scope": {
+    "boundary_cases": "m=1 及没有足够大估值时返回 1。恰达到 r 的素因数保留。k=1 的块只取 n+1。k=0 和 ε=0 均由各自的正性条件排除。中英文及 Lean 都要求比较严格。",
+    "correspondence": {
+      "conclusion": "正向给出严格上界。反向需在固定 k 和固定正 ε 下给出任意大的起点，使逐项乘积大于或等于同一个实幂阈值。",
+      "correspondence": "两份管理译文的题面和假设与冻结稿逐字一致。Lean 用 factorization 的支持集筛选素数，range k 加一翻译下标，再以实数幂比较。中文超过阈值与 Lean 的包含端点写法通过整数阈值平移等价。",
+      "definitions": "vₚ(m) 是正整数 m 中素数 p 的精确指数。B_r 乘入所有达到门槛的完整幂，空积为 1。G_r 的 k 个位置从 n+1 到 n+k。原书的 G 是 G₂。",
+      "hypotheses": "固定正整数段长 k 和任意正实 ε 后，可取依赖它们的正整数阈值 N。对所有 n≥N 的正整数评价上界。平方满阶数固定为 2。",
+      "reviewer": "site-review-7Sje11fak-p-MSkfg1D24wHQZXAb87_VlsGm2u73W5o",
+      "scope": "原书分类为数论研究文献中的猜想，管理标签 subject=number-theory、source=research-paper、form=conjecture、collection=erdos-problems 和登记 kind=open-question 相符。常数倍二次上界、固定比例反复取等与高阶强幂问题各有独立原句和验收范围。",
+      "source_statement": "1980 年原书第八节印刷第 68 页定义 G(n,k)，第 69 页写出 “It seems very likely that” 及 G(n,k)<n^(2+ε)，随后写明 “for every k and ε>0”。冻结英文疑问句和中文疑问句都保留这一猜想。https://www.math.ucsd.edu/~ronspubs/80_11_number_theory.pdf#page=65"
+    },
+    "dependencies": "冻结目标仅导入 Mathlib，使用因数分解、有限集积、自然数至实数转换和实数幂。Hughes 的 GeneralK.B2_upper_bound 在不同的固定模块中显式假设 GeneralK.RadLB k。本站目标的正式 elaboration 和解答验收由对应题仓 CI 和产物确认。https://github.com/scottdhughes/erdos367/blob/6666c2f1bf7be45a2b91e70a24b1f1a2ab8b672b/Erdos367/GeneralKUpperBound.lean#L125",
+    "domains": "n、k、m、r 在正文分别是正整数、正整数、正整数和至少为 2 的整数，Lean 用受相应条件约束的自然数表示。ε 与不等式两侧的比较在实数域。",
+    "nonvacuity": "每个正 k、ε 都对应一个从 N 开始的无穷尾段，进入不等式的 m 至少为 2。k=2 时取 n=7 可在 n+1、n+2 得到 8×9。k≤2 的直接上界为所有正 ε 提供实际成立的特例。",
+    "preparer": "site-publication-5dc486397202c5726369fc142067c86ae148b523",
+    "reviewer": "site-review-7Sje11fak-p-MSkfg1D24wHQZXAb87_VlsGm2u73W5o",
+    "source_sha256": "d4fafeadc45a9060b1abfe75a837ef2e08841552eea5c3aab5512bb4715e5724",
+    "target_digest": "2142273d09ab62187e0285744a7c0d4741350dc5c99392808e041dde993de892"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Paul Erdős",
+      "Ronald L. Graham"
+    ],
+    "locator": "Section 8, Diophantine Problems, printed pages 68–69. The definition of the block product and the sentence beginning “It seems very likely that” on page 69.",
+    "path": "README.md",
+    "prior_credit": "Paul Erdős posed the equivalent bound for the powerful part of the whole product in 1976. Erdős and Graham stated the termwise formulation in 1980. The general conditional bound uses the radical lower bound from the abc conjecture.",
+    "revision": "5dc486397202c5726369fc142067c86ae148b523",
+    "sha256": "d4fafeadc45a9060b1abfe75a837ef2e08841552eea5c3aab5512bb4715e5724"
+  },
+  "source_digest": "d4fafeadc45a9060b1abfe75a837ef2e08841552eea5c3aab5512bb4715e5724",
+  "sources": {
+    "README.md": {
+      "sha256": "d4fafeadc45a9060b1abfe75a837ef2e08841552eea5c3aab5512bb4715e5724"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\ndef wishpool_target_prop : Prop := (\nlet fullPart (r m : ℕ) : ℕ :=\n  (m.factorization.support.filter (fun p => r ≤ m.factorization p)).prod\n    (fun p => p ^ m.factorization p)\nlet block (r n k : ℕ) : ℕ :=\n  (Finset.range k).prod (fun i => fullPart r (n + i + 1))\n∀ k : ℕ, 1 ≤ k → ∀ ε : ℝ, 0 < ε →\n  ∃ N : ℕ, 1 ≤ N ∧ ∀ n : ℕ, N ≤ n →\n    (block 2 n k : ℝ) < (n : ℝ) ^ (2 + ε)\n\n)\n",
+    "state": "preparing",
+    "target_digest": "2142273d09ab62187e0285744a7c0d4741350dc5c99392808e041dde993de892"
+  },
+  "target_id": "proposition"
+}
